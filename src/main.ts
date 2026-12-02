@@ -1,4 +1,5 @@
-
+import { initApp } from './loading';
+import type { AsyncState, BookSource } from './loading';
 import './styles.css';
 import type { Book } from './task1-types';
 import { applyFilters, filterByAuthor, filterByMinYear } from './task3-filters';
@@ -11,12 +12,6 @@ import { fetchBooks, saveBook, deleteBook } from './api';
 // ============================================================
 // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
 // ============================================================
-
-type AsyncState<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'error'; message: string };
 
 let state: AsyncState<Book[]> = { status: 'idle' };
 
@@ -241,7 +236,7 @@ function render(): void {
       const retryBtn = document.createElement('button');
       retryBtn.textContent = 'Повторить попытку';
       retryBtn.addEventListener('click', () => {
-        void initApp();
+        void startLoading();
       });
 
       errorBlock.append(message, retryBtn);
@@ -255,26 +250,33 @@ function render(): void {
 // АСИНХРОННАЯ ИНИЦИАЛИЗАЦИЯ
 // ============================================================
 
-async function initApp(): Promise<void> {
-  state = { status: 'loading' };
-  render();
+function publish(nextState: AsyncState<Book[]>): void {
+  state = nextState;
 
-  try {
-    const books = await fetchBooks();
-
-    catalog = new BookCatalog('main', books);
-    state = { status: 'success', data: books };
-  } catch (error) {
-    state = {
-      status: 'error',
-      message: error instanceof Error
-        ? error.message
-        : 'Неизвестная ошибка'
-    };
+  if (nextState.status === 'success') {
+    catalog = new BookCatalog('main', nextState.data);
   }
 
   render();
 }
+
+const memorySource: BookSource = {
+  async load() {
+    return [{
+      id: 'local-1',
+      title: 'Солярис',
+      authors: ['Станислав Лем']
+    }];
+  },
+};
+
+const httpSource: BookSource = {
+  load: fetchBooks
+};
+
+const source: BookSource = httpSource;
+
+const startLoading = () => initApp(source, publish);
 
 // ============================================================
 // АСИНХРОННОЕ ДОБАВЛЕНИЕ КНИГИ
@@ -325,4 +327,4 @@ sortBySelect.addEventListener('change', render);
 // ЗАПУСК
 // ============================================================
 
-void initApp();
+void startLoading();
