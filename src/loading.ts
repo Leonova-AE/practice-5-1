@@ -1,3 +1,4 @@
+
 import type { Book } from './task1-types';
 
 export type AsyncState<T> =
@@ -23,10 +24,14 @@ export async function initApp(
       status: 'success',
       data: books
     });
-} catch {
-  publish({
-    status: 'error',
-    message: 'Сбой сети. Не удалось загрузить книги.'
-  });
-}
+  } catch (error) {
+    const message = error instanceof Error
+      ? error.message
+      : 'Неизвестная ошибка';
+
+    publish({
+      status: 'error',
+      message: message
+    });
+  }
 }

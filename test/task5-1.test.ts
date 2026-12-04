@@ -53,6 +53,32 @@ describe("parseBookList — маппинг и валидация", () => {
 
 describe("initApp — сценарий загрузки", () => {
 
+  it("принимает книгу без года и рейтинга", () => {
+  const result = parseBookList([
+    {
+      id: "b-103",
+      title: "Дюна",
+      author: "Фрэнк Герберт",
+    },
+  ]);
+
+  expect(result).toHaveLength(1);
+  expect(result[0].year).toBeUndefined();
+  expect(result[0].rating).toBeUndefined();
+});
+
+  it("отклоняет год неправильного типа", () => {
+    expect(() =>
+      parseBookList([{ ...validDto, year: "1961" }])
+    ).toThrow("books[0].year");
+  });
+
+  it("отклоняет рейтинг неправильного типа", () => {
+    expect(() =>
+      parseBookList([{ ...validDto, rating: "5" }])
+    ).toThrow("books[0].rating");
+  });
+
   it("показывает пустой каталог после успешной загрузки", async () => {
     const states: AsyncState<Book[]>[] = [];
     const source: BookSource = { load: async () => [] };
@@ -94,7 +120,7 @@ describe("initApp — сценарий загрузки", () => {
       { status: "loading" },
       {
         status: "error",
-        message: "Сбой сети. Не удалось загрузить книги."
+        message: "Источник недоступен"
       },
     ]);
   });
@@ -122,7 +148,7 @@ describe("initApp — сценарий загрузки", () => {
       { status: "loading" },
       {
         status: "error",
-        message: "Сбой сети. Не удалось загрузить книги."
+        message: "Источник недоступен"
       },
       { status: "loading" },
       { status: "success", data: [] },

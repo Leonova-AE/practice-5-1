@@ -9,8 +9,8 @@ interface BookDTO {
   id: string;
   title: string;
   author: string;
-  year: number;
-  rating: number;
+  year?: number;
+  rating?: number;
 }
 
 // Преобразование данных сервера в модель приложения
@@ -59,11 +59,11 @@ export function parseBookList(raw: unknown): Book[] {
       throw new Error(`${path}.author`);
     }
 
-    if (typeof item.year !== 'number') {
+    if (item.year !== undefined && typeof item.year !== 'number') {
       throw new Error(`${path}.year`);
     }
-
-    if (typeof item.rating !== 'number') {
+    
+    if (item.rating !== undefined && typeof item.rating !== 'number') {
       throw new Error(`${path}.rating`);
     }
 
